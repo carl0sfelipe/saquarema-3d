@@ -56,6 +56,10 @@ Da igreja até Itaúna as casas têm o lugar certo e a aparência estimada. Se v
 
 Quem conhece a praia pode abrir uma issue com foto e o que está errado. O que mais falta: altura das casas, forma das lajes e o fundo do mar.
 
+## Marcar um lugar
+
+Na página, toque em **Marcar um lugar** e escolha uma casa. Ela mostra a distância até o mar, faz o voo de chegada e dá um link para mandar a alguém (`#lugar=x,z`, em metros do mapa).
+
 ## Licença
 
 - **Código** (arquivos `.py`, `.js`, `.mjs` e `index.html`): MIT. A pasta `vendor/` traz o three.js (MIT) e a fonte Archivo (OFL).
