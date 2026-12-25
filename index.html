@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Saquarema 3D</title>
+<style>body{margin:0;overflow:hidden;background:#9cc4d8;font:15px/1.4 system-ui,sans-serif;color:#fff}canvas{display:block}#n{position:fixed;left:16px;top:14px;text-shadow:0 1px 4px #0008}#n b{font-size:22px;display:block}#v{position:fixed;left:12px;bottom:34px}button{font:inherit;min-height:44px;padding:0 14px;margin:4px;border:0;border-radius:6px;background:#04525ae0;color:#fff;cursor:pointer}#c{position:fixed;left:16px;bottom:10px;font-size:11px;text-shadow:0 1px 3px #000a}a{color:inherit}</style>
+<div id="n"><b>Saquarema 3D</b><span id="e">Abrindo o mapa</span></div><div id="v"></div><div id="c">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Overture Maps, Copernicus DEM</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from "three";import {OrbitControls} from "three/addons/controls/OrbitControls.js";import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(r.domElement);const s=new T.Scene();s.background=new T.Color(0x9cc4d8);s.fog=new T.Fog(0x9cc4d8,1800,7000);
+const c=new T.PerspectiveCamera(50,1,1,12000),o=new OrbitControls(c,r.domElement);o.maxPolarAngle=1.54;o.maxDistance=5000;s.add(new T.HemisphereLight(0xdcecff,0x8a7d66,1.7));const l=new T.DirectionalLight(0xfff0d8,2.4);l.position.set(600,900,900);s.add(l);
+const m=new T.Mesh(new T.PlaneGeometry(24000,24000),new T.MeshStandardMaterial({color:0x1d7077,roughness:.35}));m.rotation.x=-Math.PI/2;s.add(m);
+const V={"Do mar":[[250,120,750],[-500,0,-150]],"Igreja":[[-1345,52,-120],[-1430,30,-221]],"Point":[[60,14,230],[80,4,-120]],"Do alto":[[-300,1500,1500],[-300,0,-250]]};const vai=k=>{c.position.set(...V[k][0]);o.target.set(...V[k][1]);o.update()};window.vai=vai;
+for(const k in V){const b=document.createElement("button");b.textContent=k;b.onclick=()=>vai(k);document.getElementById("v").append(b)}vai("Do mar");
+const z=()=>{r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix()};addEventListener("resize",z);z();
+Promise.all([new GLTFLoader().loadAsync("modelo/saquarema.glb"),fetch("modelo/pontos.json").then(x=>x.json())]).then(([g,p])=>{s.add(g.scene);
+ const inst=(geo,cor,a,f)=>{const i=new T.InstancedMesh(geo,new T.MeshStandardMaterial({color:cor,roughness:1,flatShading:true}),a.length),x=new T.Object3D();a.forEach((q,k)=>{f(x,q,k);x.updateMatrix();i.setMatrixAt(k,x.matrix)});s.add(i)};
+ inst(new T.IcosahedronGeometry(3,1),0x3f5a2c,p.arvores.filter(a=>a.tipo!=="palmeira"),(x,q)=>{x.position.set(q.p[0],q.p[1]+3.2*q.escala,q.p[2]);x.scale.set(q.escala*1.2,q.escala*1.1,q.escala*1.2)});
+ const pa=p.arvores.filter(a=>a.tipo==="palmeira");inst(new T.CylinderGeometry(.12,.22,9,5),0x7a6a50,pa,(x,q)=>{x.scale.setScalar(q.escala*1.4);x.position.set(q.p[0],q.p[1]+6.3*q.escala,q.p[2])});inst(new T.ConeGeometry(2.6,1.6,7),0x4d6b30,pa,(x,q)=>{x.scale.setScalar(q.escala*1.4);x.position.set(q.p[0],q.p[1]+12.6*q.escala,q.p[2])});
+ const gs=p.guarda_sois;[0xc8402f,0xe9e6dc,0x2f6fa8,0xe0b13a].forEach((co,j)=>inst(new T.ConeGeometry(1.3,.6,8),co,gs.filter((_,i)=>i%4===j),(x,q)=>x.position.set(q[0],q[1]+2.1,q[2])));
+ document.getElementById("e").textContent="Praia de Itaúna, Saquarema, RJ. Arraste para girar.";window.pronto=1}).catch(e=>{document.getElementById("e").textContent="Não abriu o mapa. Recarregue a página.";console.error(e)});
+r.setAnimationLoop(()=>{r.render(s,c)});
+</script></html>

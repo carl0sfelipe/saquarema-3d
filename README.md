@@ -1,0 +1,63 @@
+# Saquarema 3D
+
+A praia de Itaúna, em Saquarema (RJ, Brasil), em 3D e pronta para jogos: praia, morro e igreja, lajes, casas, árvores e a posição das duas ondas, a esquerda do Point e a direita da Barrinha.
+
+**[Ver no navegador](https://carl0sfelipe.github.io/saquarema-3d/)**
+
+![Igreja de Nossa Senhora de Nazaré e a praia de Itaúna](ver/igreja.jpg)
+
+## Usar
+
+| Arquivo | Para quê |
+|---|---|
+| `modelo/saquarema.glb` | Unity (com o pacote glTFast), Godot, Unreal, Blender, three.js. Tem cor em cada vértice |
+| `modelo/saquarema.obj` | Qualquer programa. Uma cor média por peça |
+| `modelo/pontos.json` | Posição de árvores, guarda-sóis, pessoas e do início das ondas |
+
+Uma unidade é um metro. No GLB, x aponta para o leste, y para cima e z para o sul. A origem fica no Point: latitude -22.9390, longitude -42.4785. O mar está em y = 0 e não vem no modelo. O Unity inverte um eixo ao importar: confira se a igreja ficou a oeste do Point.
+
+A cor do GLB fica nos vértices. No Unity e na Godot, use um material que leia a cor do vértice; sem isso o modelo aparece branco.
+
+## O que é real e o que é estimado
+
+| Parte | Origem | Situação |
+|---|---|---|
+| Linha da praia, lajes e mata | OpenStreetMap | medido |
+| Relevo do morro | Copernicus GLO-30, 30 m por ponto | medido, grosseiro |
+| Posição e planta das casas | Overture Maps | medido |
+| Altura e cor das casas | sorteio com base em vídeo da praia | estimado |
+| Volume da igreja, guarita, barcos, altura das lajes | vídeo da praia | estimado a olho |
+| Árvores, pessoas e guarda-sóis | espalhados nas áreas certas | inventado |
+| Fundo do mar | não existe | falta |
+
+Não use para navegação, obra ou segurança.
+
+## Refazer
+
+```sh
+uv run --with numpy python exporta.py
+```
+
+Para assar tudo desde os mapas, baixe antes o relevo:
+
+```sh
+curl -o fontes/dem.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S23_00_W043_00_DEM/Copernicus_DSM_COG_10_S23_00_W043_00_DEM.tif
+uv run --with numpy --with rasterio --with shapely --with scipy --with matplotlib python assar.py
+```
+
+## Ajudar
+
+Quem conhece a praia pode abrir uma issue com foto e o que está errado. O que mais falta: altura das casas, forma das lajes e o fundo do mar.
+
+## Licença
+
+- **Código** (`assar.py`, `exporta.py`, `index.html`): MIT.
+- **Mapa e modelos** (`fontes/`, `modelo/`): [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Pode usar em jogo, inclusive pago. Mostre o crédito abaixo e, se publicar uma versão melhorada do mapa, publique com a mesma licença.
+
+Crédito para colocar no seu jogo:
+
+> Saquarema 3D, de Carlos Felipe. © OpenStreetMap contributors, Overture Maps Foundation. Produzido com Copernicus WorldDEM-30 © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido no âmbito do COPERNICUS pela União Europeia e pela ESA; todos os direitos reservados.
+
+## English
+
+Itaúna beach in Saquarema, Brazil, as a game-ready 3D map: coastline, headland with the church, reefs, 1,773 buildings and tree positions. Metres, y up, x east, z south, sea level at y = 0. Colours are stored per vertex. Coastline and building footprints are measured; building heights and small props are estimated; there is no seabed. Code is MIT, map data and models are ODbL 1.0; please keep the credit line above.
