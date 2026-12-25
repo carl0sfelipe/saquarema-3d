@@ -1,20 +1,44 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Saquarema 3D</title>
-<style>body{margin:0;overflow:hidden;background:#9cc4d8;font:15px/1.4 system-ui,sans-serif;color:#fff}canvas{display:block}#n{position:fixed;left:16px;top:14px;text-shadow:0 1px 4px #0008}#n b{font-size:22px;display:block}#v{position:fixed;left:12px;bottom:34px}button{font:inherit;min-height:44px;padding:0 14px;margin:4px;border:0;border-radius:6px;background:#04525ae0;color:#fff;cursor:pointer}#c{position:fixed;left:16px;bottom:10px;font-size:11px;text-shadow:0 1px 3px #000a}a{color:inherit}</style>
-<div id="n"><b>Saquarema 3D</b><span id="e">Abrindo o mapa</span></div><div id="v"></div><div id="c">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Overture Maps, Copernicus DEM</div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Saqua: explore Saquarema em 3D</title>
+<meta name="description" content="Ande pela praia de Itaúna, suba até a igreja e veja as ondas do Point e da Barrinha. O mapa é aberto, e o jogo de surf está em construção.">
+<meta property="og:title" content="Saqua: explore Saquarema em 3D"><meta property="og:description" content="A praia de Itaúna, a igreja e as ondas, no seu navegador. O jogo de surf está em construção."><meta property="og:image" content="https://saqua.surf/ver/capa.jpg"><meta property="og:url" content="https://saqua.surf/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://saqua.surf/"><meta name="theme-color" content="#0a3a42">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a3a42'/%3E%3Cpath d='M4 23c6 0 7-13 15-13 5 0 8 4 8 7-2-3-6-4-8-1-2 4 2 7 9 7z' fill='%23f3f1ea'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Archivo;src:url(vendor/archivo.woff2);font-display:swap}
+:root{--e:#0a3a42;--c:#f3f1ea;--t:#17363b;--a:#f0b429;--m:#4b666a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--c);color:var(--t);font:17px/1.55 system-ui,sans-serif}
+#mundo{position:relative;height:100svh;min-height:480px;background:#9cc0d0;overflow:hidden}#cena,#cena canvas{position:absolute;inset:0;display:block;touch-action:pan-y pinch-zoom}#cena.solto canvas{touch-action:none}
+.topo{position:absolute;left:clamp(16px,4vw,44px);top:clamp(16px,3.5vw,36px);color:#fff;pointer-events:none;text-shadow:0 1px 14px #05232a70}
+h1{font:900 clamp(52px,11vw,128px)/.86 Archivo,sans-serif;margin:0 0 0 -.04em}.topo p{margin:12px 0 0;font-size:clamp(17px,2vw,21px);max-width:24em;line-height:1.35}
+.barra{position:absolute;left:0;right:0;bottom:0;padding:14px clamp(12px,4vw,44px) calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;background:linear-gradient(#0a3a4200,#0a3a42c0)}
+button,.b{font:600 16px/1 system-ui,sans-serif;min-height:46px;padding:0 17px;border-radius:5px;border:0;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none;background:#f3f1eaea;color:var(--e)}button[aria-pressed=true]{background:var(--a)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}#dia{margin-left:auto}#carga{position:absolute;inset:auto 0 45%;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 8px #05232a80}
+main{max-width:1060px;margin:auto;padding:clamp(48px,8vw,96px) clamp(18px,4vw,40px)}h2{font:800 clamp(27px,4vw,42px)/1.08 Archivo,sans-serif;margin:0 0 14px;text-wrap:balance}
+.dois{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(28px,6vw,80px);align-items:start}section+section{margin-top:clamp(48px,8vw,92px)}p{margin:0 0 14px;max-width:60ch}main a:not(.b){color:#0b6a75}
+.b.f{background:var(--e);color:var(--c)}.ac{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.b.l{background:none;box-shadow:inset 0 0 0 2px var(--e)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:9px 20px}dt{font-weight:700}dd{margin:0;color:var(--m)}dl.usos{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px 40px;margin:26px 0 30px}.usos dt{font-size:19px;margin-bottom:3px}.enc{padding-top:8px}footer{border-top:1px solid #cfd6d2;padding:26px clamp(18px,4vw,40px) 40px;font-size:14px;color:var(--m)}footer p{max-width:1060px;margin:0 auto 6px}footer a{color:inherit}
+@media(max-width:720px){.dois{grid-template-columns:1fr}#dia{margin-left:0;order:-1}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<div id="mundo"><div id="cena"></div>
+<div class="topo"><h1>Saqua</h1><p>Saquarema em 3D. Arraste para olhar em volta e use os botões para viajar.</p></div>
+<div id="carga" role="status">Montando a praia</div>
+<div class="barra" id="barra"><button data-v="vista">Igreja</button><button data-v="praia">Praia</button><button data-v="mar">Do mar</button><button data-v="morro">Morro</button><button data-v="point">Onda do Point</button><button data-v="lajes">Lajes</button><button data-v="alto">Do alto</button><button id="dia" aria-pressed="false">Dia de campeonato</button></div></div>
+<main>
+<section class="dois"><div><h2>O jogo de surf está em construção</h2><p>O Saqua vai ser um jogo de surf que abre direto no navegador, com a esquerda do Point, a direita da Barrinha e a igreja ao fundo.</p><p>Enquanto ele não fica pronto, a praia já está aberta para quem quiser passear.</p></div>
+<div><h2>O mapa é de todo mundo</h2><p>Este mundo está sendo feito em público. Os arquivos servem para Unity, Godot, Unreal e Blender, e podem entrar no seu jogo com o crédito.</p><div class="ac"><a class="b f" href="https://github.com/carl0sfelipe/saquarema-3d">Pegar no GitHub</a><a class="b l" href="https://github.com/carl0sfelipe/saquarema-3d/issues/new">Apontar um erro</a></div></div></section>
+<section id="usos"><h2>Precisa de Saquarema em 3D?</h2><p>O mapa é livre para usar, inclusive em trabalho pago, com o crédito.</p><dl class="usos"><div><dt>Vender ou alugar um imóvel</dt><dd>Um vídeo que sai da casa, passa pela rua e chega na praia, para mostrar onde ela fica.</dd></div><div><dt>Pousada e restaurante</dt><dd>Mostrar ao hóspede o caminho até a areia e o que tem em volta.</dd></div><div><dt>Arquitetura e obra</dt><dd>Pôr o projeto no lugar e ter uma ideia do volume e da vista. Não substitui levantamento.</dd></div><div><dt>Evento na praia</dt><dd>Montar palco, tendas e público no lugar e apresentar para patrocinador.</dd></div><div><dt>Vídeo e drone</dt><dd>Ensaiar o enquadramento em casa antes de ir gravar.</dd></div><div><dt>Escola e turismo</dt><dd>Contar a história da igreja e da cidade passeando por ela.</dd></div><div><dt>Jogos</dt><dd>Usar Saquarema como cenário na Unity, na Godot ou na Unreal.</dd></div></dl><p class="enc"><b>Sua casa ou sua rua ainda está simples?</b> Hoje as casas têm o lugar certo e a aparência estimada. Dá para encomendar a sua em detalhe, feita a partir de fotos. É um serviço pago, combinado por mensagem.</p><div class="ac"><a class="b f" href="https://github.com/carl0sfelipe/saquarema-3d/issues/new?title=Quero%20minha%20casa%20em%203D">Pedir um lugar em detalhe</a></div></section>
+<section class="dois"><div><h2>O que é real aqui</h2><p>A forma da praia veio de mapas abertos. A igreja foi desenhada sobre a planta real, olhando fotos. O que ninguém mediu foi estimado.</p><p>Conhece Saquarema de perto? Mande uma foto do que está errado.</p></div>
+<dl><dt>Praia, lajes e ruas</dt><dd>medidas, do OpenStreetMap</dd><dt>Morro</dt><dd>relevo de satélite, 30 m por ponto</dd><dt>Casas</dt><dd>lugar medido, altura estimada</dd><dt>Igreja</dt><dd>planta medida, detalhes por foto</dd><dt>Campeonato</dt><dd>montagem inventada</dd><dt>Ondas</dt><dd>desenho, não previsão do mar</dd></dl></section>
+</main>
+<footer><p>Saqua, por Carlos Felipe. Mapa: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Overture Maps Foundation.</p><p>Produzido com Copernicus WorldDEM-30 © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido no âmbito do COPERNICUS pela União Europeia e pela ESA; todos os direitos reservados.</p></footer>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module">
-import * as T from "three";import {OrbitControls} from "three/addons/controls/OrbitControls.js";import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
-const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(r.domElement);const s=new T.Scene();s.background=new T.Color(0x9cc4d8);s.fog=new T.Fog(0x9cc4d8,1800,7000);
-const c=new T.PerspectiveCamera(50,1,1,12000),o=new OrbitControls(c,r.domElement);o.maxPolarAngle=1.54;o.maxDistance=5000;s.add(new T.HemisphereLight(0xdcecff,0x8a7d66,1.7));const l=new T.DirectionalLight(0xfff0d8,2.4);l.position.set(600,900,900);s.add(l);
-const m=new T.Mesh(new T.PlaneGeometry(24000,24000),new T.MeshStandardMaterial({color:0x1d7077,roughness:.35}));m.rotation.x=-Math.PI/2;s.add(m);
-const V={"Do mar":[[250,120,750],[-500,0,-150]],"Igreja":[[-1345,52,-120],[-1430,30,-221]],"Point":[[60,14,230],[80,4,-120]],"Do alto":[[-300,1500,1500],[-300,0,-250]]};const vai=k=>{c.position.set(...V[k][0]);o.target.set(...V[k][1]);o.update()};window.vai=vai;
-for(const k in V){const b=document.createElement("button");b.textContent=k;b.onclick=()=>vai(k);document.getElementById("v").append(b)}vai("Do mar");
-const z=()=>{r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix()};addEventListener("resize",z);z();
-Promise.all([new GLTFLoader().loadAsync("modelo/saquarema.glb"),fetch("modelo/pontos.json").then(x=>x.json())]).then(([g,p])=>{s.add(g.scene);
- const inst=(geo,cor,a,f)=>{const i=new T.InstancedMesh(geo,new T.MeshStandardMaterial({color:cor,roughness:1,flatShading:true}),a.length),x=new T.Object3D();a.forEach((q,k)=>{f(x,q,k);x.updateMatrix();i.setMatrixAt(k,x.matrix)});s.add(i)};
- inst(new T.IcosahedronGeometry(3,1),0x3f5a2c,p.arvores.filter(a=>a.tipo!=="palmeira"),(x,q)=>{x.position.set(q.p[0],q.p[1]+3.2*q.escala,q.p[2]);x.scale.set(q.escala*1.2,q.escala*1.1,q.escala*1.2)});
- const pa=p.arvores.filter(a=>a.tipo==="palmeira");inst(new T.CylinderGeometry(.12,.22,9,5),0x7a6a50,pa,(x,q)=>{x.scale.setScalar(q.escala*1.4);x.position.set(q.p[0],q.p[1]+6.3*q.escala,q.p[2])});inst(new T.ConeGeometry(2.6,1.6,7),0x4d6b30,pa,(x,q)=>{x.scale.setScalar(q.escala*1.4);x.position.set(q.p[0],q.p[1]+12.6*q.escala,q.p[2])});
- const gs=p.guarda_sois;[0xc8402f,0xe9e6dc,0x2f6fa8,0xe0b13a].forEach((co,j)=>inst(new T.ConeGeometry(1.3,.6,8),co,gs.filter((_,i)=>i%4===j),(x,q)=>x.position.set(q[0],q[1]+2.1,q[2])));
- document.getElementById("e").textContent="Praia de Itaúna, Saquarema, RJ. Arraste para girar.";window.pronto=1}).catch(e=>{document.getElementById("e").textContent="Não abriu o mapa. Recarregue a página.";console.error(e)});
-r.setAnimationLoop(()=>{r.render(s,c)});
+const $=q=>document.querySelector(q),carga=$("#carga");
+try{const {mundo}=await import("./mundo.js");const m=mundo($("#cena"));window.M=m;const q=new URLSearchParams(location.search);
+ $("#barra").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="dia"){const v=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",v);m.campeonato(v);if(v)m.vista("campeonato")}else m.vista(b.dataset.v)});
+ $("#cena").addEventListener("wheel",e=>{if(!e.ctrlKey&&scrollY>0)e.stopImmediatePropagation()},{capture:true});$("#cena").classList.add("solto");
+ await m.pronto;carga.remove();window.pronto=1;if(!q.has("foto")){let t=performance.now(),v=true;new IntersectionObserver(x=>v=x[0].isIntersecting).observe($("#mundo"));m.r.setAnimationLoop(n=>{const d=Math.min(.05,(n-t)/1000);t=n;if(v)m.quadro(d)})}
+}catch(e){console.error(e);carga.textContent="Este aparelho não conseguiu abrir o 3D. Tente em outro navegador."}
 </script></html>

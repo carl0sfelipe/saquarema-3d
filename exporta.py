@@ -1,4 +1,4 @@
-"""Converte fontes/saqua.b64 em modelo/saquarema.glb, saquarema.obj e pontos.json. So precisa de Python e numpy.
+"""Converte fontes/saqua.b64 em modelo/saquarema.glb, saquarema.obj e pontos.json. Precisa de numpy, shapely, scipy e rasterio.
 Eixos de saida (glTF): x = metros para LESTE, y = altura, z = metros para o SUL. Origem = -22.9390, -42.4785."""
 import base64,zlib,struct,json,math
 import numpy as np
@@ -31,9 +31,9 @@ for nome,b in zip(('terreno','costa_distante','lajes'),B):
     for k in range(3):np.add.at(N,T[:,k],F)
     p=Peca(nome);p.v=V;p.n=N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9);p.c=C;p.t=T
 par=[cor(x) for x in(15921386,15262686,14996692,15459020,14208192,13622728)];tel=[cor(x) for x in(0xA0654C,0x935544,0xAE7658,0x8A5443)];laj=[cor(x) for x in(11579050,12763070,10131085)]
-casas=Peca('casas')
+casas=Peca('casas');casas8=[]
 for g in i16(B[3],struct.unpack_from('<I',B[3])[0],8):
-    an,r=g[6],g[7]/30000;telha=an<4 and r<.8;casas.caixa(g[0]/10,g[1]/100-.8,g[2]/10,g[3]/100,g[4]/100,an*2.9+1.2,g[5]/1e4,par[min(5,int(r*6))],tel[int(r*37%4)] if telha else laj[int(r*29%3)],min(2.4,min(g[3],g[4])/100*.2) if telha else 0)
+    casas8.append((g[0]/10,g[1]/100,g[2]/10,g[3]/100,g[4]/100,g[6],g[5]/1e4,g[7]/30000));an,r=g[6],g[7]/30000;telha=an<4 and r<.8;casas.caixa(g[0]/10,g[1]/100-.8,g[2]/10,g[3]/100,g[4]/100,an*2.9+1.2,g[5]/1e4,par[min(5,int(r*6))],tel[int(r*37%4)] if telha else laj[int(r*29%3)],min(2.4,min(g[3],g[4])/100*.2) if telha else 0)
 ig=Peca('igreja');br,te,mu=cor(16250353),cor(0xA84A3C),cor(13550277);rm=math.atan2(29.5,38.7);co,si=math.cos(rm),math.sin(rm)
 def nave(u,y,w,d,h,t,ag,b=.4,pa=br):ig.caixa(1430.4+co*u,y,220.7+si*u,w,d,h,rm,pa,t,ag,b)
 y=22.5;nave(0,y-5,54,20,5.2,mu,0,0,mu);nave(-17,y,18,13,4.4,te,1.9);nave(-6,y,14,14,7.6,te,2.2);nave(2.5,y,8,14,10,te,1.8);nave(12,y,12,15,14,te,1.7);nave(13,y+14,4.6,4.6,3.6,br,0,0);nave(13,y+17.6,3.4,3.4,1.3,br,2.6,.15);nave(13,y+21,.25,.25,1.8,br,0,0);nave(13,y+21.8,.25,1.1,.25,br,0,0)
@@ -53,17 +53,26 @@ for x,z in((140,302),(430,342)):
 pt=dict(eixos='x leste, y altura, z sul, metros',origem=[-22.9390,-42.4785],arvores=[],guarda_sois=[],pessoas=[],ondas=dict(point_esquerda=[0,0,115],barrinha_direita=[-923,0,65]))
 for g in i16(B[4],struct.unpack_from('<I',B[4])[0],6):pt['arvores'].append(dict(p=[-g[0]/10,round(g[1]/100-.25,2),-g[2]/10],escala=g[3]/1000,tipo='palmeira' if g[4]<8 else 'copa_larga'))
 for g in i16(B[5],struct.unpack_from('<I',B[5])[0],4):pt['guarda_sois' if g[3]<10 else 'pessoas'].append([-g[0]/10,g[1]/100,-g[2]/10])
+import detalhes
+evento=detalhes.aplica(partes,Peca,pt,casas8)
 json.dump(pt,open('modelo/pontos.json','w'),separators=(',',':'))
-R=np.array([-1,1,-1]);J=dict(asset=dict(version='2.0',generator='saquarema-3d exporta.py',copyright='OpenStreetMap contributors (ODbL); Overture Maps Foundation; Copernicus DEM (c) DLR/Airbus, EU/ESA'),scene=0,scenes=[dict(nodes=[])],nodes=[],meshes=[],materials=[dict(name='cor_por_vertice',doubleSided=True,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.95))],accessors=[],bufferViews=[],buffers=[]);bi=b''
-def ac(a,tp,ct,alvo,mm=False):
-    global bi
-    d=a.tobytes();J['bufferViews'].append(dict(buffer=0,byteOffset=len(bi),byteLength=len(d),target=alvo));bi+=d+b'\0'*(-len(d)%4);x=dict(bufferView=len(J['bufferViews'])-1,componentType=ct,count=len(a),type=tp)
-    if mm:x.update(min=a.min(0).tolist(),max=a.max(0).tolist())
-    J['accessors'].append(x);return len(J['accessors'])-1
-ob=open('modelo/saquarema.obj','w');mt=open('modelo/saquarema.mtl','w');ob.write('mtllib saquarema.mtl\n');base=1
-for nome,p in partes.items():
-    V=(np.array(p.v)*R).astype('<f4');N=(np.array(p.n)*R).astype('<f4');C=np.array(p.c).astype('<f4');T=np.array(p.t).astype('<u4');assert np.isfinite(V).all() and np.isfinite(N).all() and T.max()<len(V)
-    J['meshes'].append(dict(name=nome,primitives=[dict(attributes=dict(POSITION=ac(V,'VEC3',5126,34962,True),NORMAL=ac(N,'VEC3',5126,34962),COLOR_0=ac(C,'VEC3',5126,34962)),indices=ac(T.ravel(),'SCALAR',5125,34963),material=0)]));J['nodes'].append(dict(name=nome,mesh=len(J['meshes'])-1));J['scenes'][0]['nodes'].append(len(J['nodes'])-1)
-    ob.write(f'o {nome}\nusemtl {nome}\n'+''.join('v %.2f %.2f %.2f %.3f %.3f %.3f\n'%(*v,*c) for v,c in zip(V,C**(1/2.2)))+''.join('f %d %d %d\n'%tuple(t+base) for t in T));base+=len(V);m=(C.mean(0))**(1/2.2);mt.write('newmtl %s\nKd %.3f %.3f %.3f\n'%(nome,*m));print(nome,len(V),'vertices',len(T),'triangulos')
-J['buffers']=[dict(byteLength=len(bi))];j=json.dumps(J,separators=(',',':')).encode();j+=b' '*(-len(j)%4);open('modelo/saquarema.glb','wb').write(struct.pack('<III',0x46546C67,2,28+len(j)+len(bi))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(bi),0x4E4942)+bi)
+def grava(partes,arq):
+    R=np.array([-1,1,-1]);J=dict(asset=dict(version='2.0',generator='saquarema-3d exporta.py',copyright='OpenStreetMap contributors (ODbL); Overture Maps Foundation; Copernicus DEM (c) DLR/Airbus, EU/ESA'),scene=0,scenes=[dict(nodes=[])],nodes=[],meshes=[],materials=[dict(name='cor_por_vertice',doubleSided=True,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.95))],accessors=[],bufferViews=[],buffers=[]);bi=b''
+    def ac(a,tp,ct,alvo,mm=False):
+        nonlocal bi
+        d=a.tobytes();J['bufferViews'].append(dict(buffer=0,byteOffset=len(bi),byteLength=len(d),target=alvo));bi+=d+b'\0'*(-len(d)%4);x=dict(bufferView=len(J['bufferViews'])-1,componentType=ct,count=len(a),type=tp)
+        if ct==5121:x['normalized']=True
+        if mm:x.update(min=a.min(0).tolist(),max=a.max(0).tolist())
+        J['accessors'].append(x);return len(J['accessors'])-1
+    ob=open(f'modelo/{arq}.obj','w');mt=open(f'modelo/{arq}.mtl','w');ob.write('mtllib '+arq+'.mtl\n');base=1
+    for nome,p in partes.items():
+        V=(np.array(p.v)*R).astype('<f4');N=(np.array(p.n)*R).astype('<f4');C=np.array(p.c).astype('<f4');T=np.array(p.t).astype('<u4');assert np.isfinite(V).all() and np.isfinite(N).all() and T.max()<len(V)
+        J['meshes'].append(dict(name=nome,primitives=[dict(attributes=dict(POSITION=ac(V,'VEC3',5126,34962,True),NORMAL=ac(N,'VEC3',5126,34962),COLOR_0=ac(np.c_[np.round(np.clip(C,0,1)*255),np.full(len(C),255)].astype('u1'),'VEC4',5121,34962)),indices=ac(T.ravel(),'SCALAR',5125,34963),material=0)]));J['nodes'].append(dict(name=nome,mesh=len(J['meshes'])-1));J['scenes'][0]['nodes'].append(len(J['nodes'])-1)
+        ob.write(f'o {nome}\nusemtl {nome}\n'+''.join('v %.2f %.2f %.2f %.3f %.3f %.3f\n'%(*v,*c) for v,c in zip(V,C**(1/2.2)))+''.join('f %d %d %d\n'%tuple(t+base) for t in T));base+=len(V);m=(C.mean(0))**(1/2.2);mt.write('newmtl %s\nKd %.3f %.3f %.3f\n'%(nome,*m));print(nome,len(V),'vertices',len(T),'triangulos')
+    J['buffers']=[dict(byteLength=len(bi))];j=json.dumps(J,separators=(',',':')).encode();j+=b' '*(-len(j)%4);open(f'modelo/{arq}.glb','wb').write(struct.pack('<III',0x46546C67,2,28+len(j)+len(bi))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(bi),0x4E4942)+bi)
+grava(partes,'saquarema');grava(evento,'campeonato')
 print({k:len(v) for k,v in pt.items() if isinstance(v,list)})
+import zipfile,os
+for a in('saquarema','campeonato'):  # o OBJ e grande como texto; vai comprimido
+    with zipfile.ZipFile(f'modelo/{a}-obj.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+        for e in('obj','mtl'):z.write(f'modelo/{a}.{e}',f'{a}.{e}');os.remove(f'modelo/{a}.{e}')

@@ -2,7 +2,7 @@
 
 A praia de Itaúna, em Saquarema (RJ, Brasil), em 3D e pronta para jogos: praia, morro e igreja, lajes, casas, árvores e a posição das duas ondas, a esquerda do Point e a direita da Barrinha.
 
-**[Ver no navegador](https://carl0sfelipe.github.io/saquarema-3d/)**
+**[Passear pela praia no navegador](https://carl0sfelipe.github.io/saquarema-3d/)**. O jogo de surf Saqua, feito em cima deste mapa, está em construção.
 
 ![Igreja de Nossa Senhora de Nazaré e a praia de Itaúna](ver/igreja.jpg)
 
@@ -11,8 +11,9 @@ A praia de Itaúna, em Saquarema (RJ, Brasil), em 3D e pronta para jogos: praia,
 | Arquivo | Para quê |
 |---|---|
 | `modelo/saquarema.glb` | Unity (com o pacote glTFast), Godot, Unreal, Blender, three.js. Tem cor em cada vértice |
-| `modelo/saquarema.obj` | Qualquer programa. Uma cor média por peça |
-| `modelo/pontos.json` | Posição de árvores, guarda-sóis, pessoas e do início das ondas |
+| `modelo/saquarema-obj.zip` | O mesmo em OBJ, para qualquer programa. Uma cor média por peça |
+| `modelo/campeonato.glb` | Dia de campeonato: palanque, telão, arquibancada, tendas, bandeiras e roda-gigante. Montagem inventada, separada do resto |
+| `modelo/pontos.json` | Posição de árvores, guarda-sóis, pessoas, público do campeonato e início das ondas |
 
 Uma unidade é um metro. No GLB, x aponta para o leste, y para cima e z para o sul. A origem fica no Point: latitude -22.9390, longitude -42.4785. O mar está em y = 0 e não vem no modelo. O Unity inverte um eixo ao importar: confira se a igreja ficou a oeste do Point.
 
@@ -22,12 +23,14 @@ A cor do GLB fica nos vértices. No Unity e na Godot, use um material que leia a
 
 | Parte | Origem | Situação |
 |---|---|---|
-| Linha da praia, lajes e mata | OpenStreetMap | medido |
+| Linha da praia, contorno das lajes, ruas e mata | OpenStreetMap | medido |
+| Planta da igreja | OpenStreetMap | medido |
+| Fachada, torre, escadaria e cemitério | olhando fotos | estimado a olho |
 | Relevo do morro | Copernicus GLO-30, 30 m por ponto | medido, grosseiro |
 | Posição e planta das casas | Overture Maps | medido |
-| Altura e cor das casas | sorteio com base em vídeo da praia | estimado |
-| Volume da igreja, guarita, barcos, altura das lajes | vídeo da praia | estimado a olho |
-| Árvores, pessoas e guarda-sóis | espalhados nas áreas certas | inventado |
+| Altura, cor, janelas e telhado das casas | sorteio com base em vídeo da praia | estimado |
+| Guarita, barcos, altura das lajes | vídeo da praia | estimado a olho |
+| Árvores, pessoas, guarda-sóis, carros, postes, quiosques e campeonato | espalhados nas áreas certas | inventado |
 | Fundo do mar | não existe | falta |
 
 Não use para navegação, obra ou segurança.
@@ -35,15 +38,19 @@ Não use para navegação, obra ou segurança.
 ## Refazer
 
 ```sh
-uv run --with numpy python exporta.py
+uv run --with numpy --with rasterio --with shapely --with scipy python exporta.py
 ```
 
-Para assar tudo desde os mapas, baixe antes o relevo:
+Precisa do relevo em `fontes/dem.tif` (primeiro comando abaixo). Para assar tudo desde os mapas:
 
 ```sh
 curl -o fontes/dem.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S23_00_W043_00_DEM/Copernicus_DSM_COG_10_S23_00_W043_00_DEM.tif
 uv run --with numpy --with rasterio --with shapely --with scipy --with matplotlib python assar.py
 ```
+
+## Sua casa em detalhe
+
+Da igreja até Itaúna as casas têm o lugar certo e a aparência estimada. Se você precisa de um imóvel, pousada ou evento fiel ao real, [abra um pedido](https://github.com/carl0sfelipe/saquarema-3d/issues/new?title=Quero%20minha%20casa%20em%203D). É um serviço à parte.
 
 ## Ajudar
 
@@ -51,7 +58,7 @@ Quem conhece a praia pode abrir uma issue com foto e o que está errado. O que m
 
 ## Licença
 
-- **Código** (`assar.py`, `exporta.py`, `index.html`): MIT.
+- **Código** (arquivos `.py`, `.js`, `.mjs` e `index.html`): MIT. A pasta `vendor/` traz o three.js (MIT) e a fonte Archivo (OFL).
 - **Mapa e modelos** (`fontes/`, `modelo/`): [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Pode usar em jogo, inclusive pago. Mostre o crédito abaixo e, se publicar uma versão melhorada do mapa, publique com a mesma licença.
 
 Crédito para colocar no seu jogo:
