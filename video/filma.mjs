@@ -9,6 +9,7 @@ export const P={ // de, ate, olhar de, olhar ate, segundos, campeonato, hora do 
  e:{p:[-88,19,-222],q:[-150,13,-248],a:[-140,8,-305],b:[-205,9,-318],s:4.5,ev:1},
  f:{p:[-212,7,-292],q:[-240,15,-268],a:[-262,17,-335],b:[-264,17,-335],s:3.5,ev:1},
  g:{p:[-566,11,-366],q:[-552,42,-226],a:[-580,6,-402],b:[-585,3,-345],s:5},
+ z:{p:[-1518,50,-262],q:[-1566,104,-226],a:[-1400,24,-222],b:[-1190,6,-236],s:5},
  h:{p:[-1345,38,-120],q:[-1262,78,-52],a:[-1425,27,-212],b:[-1425,14,-200],s:5}};
 const b=await chromium.launch({channel:"chrome",args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]}),e=prova?1/3:1;
 const p=await b.newPage({viewport:{width:prova?360:540,height:prova?640:960},deviceScaleFactor:prova?1:4/3});p.on("pageerror",x=>{console.log("ERRO",x.message.slice(0,400));process.exit(1)});
