@@ -1,6 +1,7 @@
 // Saquarema 3D no navegador. three.js (WebGL 2). O mar e as ondas sao desenho, nao previsao.
 import * as T from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import {Sky} from "three/addons/objects/Sky.js";
@@ -9,7 +10,7 @@ export const VISTAS={
  vista:{p:[-1512,49,-262],a:[-1405,27,-216]},mar:{p:[-20,26,-60],a:[-420,4,-285]},igreja:{p:[-1500,43,-262],a:[-1437,31,-226]},morro:{p:[-1190,64,120],a:[-1430,20,-190]},
  point:{p:[60,7,-70],a:[-90,2,-40],segue:1},campeonato:{p:[-92,17,-112],a:[-158,7,-214]},alto:{p:[-420,620,760],a:[-640,0,-260]},lajes:{p:[128,13,30],a:[215,2,92]},
  rua:{p:[-470,9,-258],a:[-560,4,-285]},praia:{p:[-330,6,-262],a:[-520,5,-292]},frente:{p:[-1398,27,-262],a:[-1420,31,-228]}};
-export function mundo(el){
+export function mundo(el,andou){
  const r=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance",preserveDrawingBuffer:Q.has("foto")});r.setPixelRatio(Math.min(devicePixelRatio,leve?1.5:2));r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.62;r.shadowMap.enabled=true;r.shadowMap.autoUpdate=false;r.shadowMap.type=T.PCFSoftShadowMap;el.append(r.domElement);r.domElement.setAttribute("aria-label","Saquarema em 3D");
  const s=new T.Scene(),c=new T.PerspectiveCamera(46,1,.8,16000),o=new OrbitControls(c,r.domElement);Object.assign(o,{maxPolarAngle:1.56,minDistance:12,maxDistance:3200,enableDamping:true,dampingFactor:.07});
  const sol=new T.Vector3(-.66,.55,.42).normalize(),nev=new T.Color(0xb9d3df);s.fog=new T.FogExp2(nev,.00016);
@@ -59,7 +60,10 @@ export function mundo(el){
   inst(s,new T.CylinderGeometry(.12,.24,3,5),co,(x,q)=>{x.scale.setScalar(q.escala*1.25);x.position.set(q.p[0],q.p[1]+1.2*q.escala,q.p[2]);return 0x5b4a35});
   inst(s,new T.CylinderGeometry(.13,.24,9,6),pa,(x,q)=>{const e=q.escala*1.7;x.scale.setScalar(e);x.position.set(q.p[0],q.p[1]+4.4*e,q.p[2]);return 0x85745a});const P=[],I=[];for(let k=0;k<11;k++){const w=k*Math.PI*2/11,b=P.length/3;for(let i=0;i<6;i++){const u=i/5,R=3.3*u,y=.9*u-2.6*u*u,z=.42*Math.sin(Math.PI*Math.min(1,u+.14));for(const m of[-1,0,1])P.push(R*Math.cos(w)-m*z*Math.sin(w),y-(m?.22:0),R*Math.sin(w)+m*z*Math.cos(w));if(i)for(const m of[0,1]){const q=b+(i-1)*3+m;I.push(q,q+1,q+3,q+1,q+4,q+3)}}}
   const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const m=inst(s,g,pa,(x,q,n)=>{const e=q.escala*1.7;x.scale.setScalar(e);x.position.set(q.p[0],q.p[1]+8.8*e,q.p[2]);return n%3?0x55722f:0x668238});m.material.side=T.DoubleSide};
- const G=new GLTFLoader(),pega=n=>G.loadAsync(n).then(g=>{g.scene.traverse(m=>{if(m.isMesh){m.material=/^(casas|muros)$/.test(m.name)?casa:m.name==='igreja'?templo:m.name==='terreno'?chao:m.name==='costa_distante'?longe:mat;m.castShadow=!/terreno|costa|ruas|postes/.test(m.name);m.receiveShadow=true;m.frustumCulled=!/terreno|costa/.test(m.name)}});return g.scene});
+ const G=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),feito={},V="?v=2";
+ // baixa mostrando quanto falta; se a rede cair ou parar por 12 s, tenta de novo
+ const baixa=async(u,n=0)=>{const ab=new AbortController();let q=setTimeout(()=>ab.abort(),12000);try{const x=await fetch(u,{signal:ab.signal});if(!x.ok)throw Error(x.status);const l=x.body.getReader(),P=[];let k=0;for(;;){const{done,value}=await l.read();if(done)break;clearTimeout(q);q=setTimeout(()=>ab.abort(),12000);P.push(value);k+=value.length;feito[u]=k;andou&&andou(Object.values(feito).reduce((a,b)=>a+b,0))}return await new Blob(P).arrayBuffer()}catch(e){if(n>=3)throw e;await new Promise(z=>setTimeout(z,600*(n+1)));return baixa(u,n+1)}finally{clearTimeout(q)}};
+ const pega=n=>baixa(n).then(b=>G.parseAsync(b,"")).then(g=>{g.scene.traverse(m=>{if(m.isMesh){m.material=/^(casas|muros)$/.test(m.name)?casa:m.name==='igreja'?templo:m.name==='terreno'?chao:m.name==='costa_distante'?longe:mat;m.castShadow=!/terreno|costa|ruas|postes/.test(m.name);m.receiveShadow=true;m.frustumCulled=!/terreno|costa/.test(m.name)}});return g.scene});
  const base=(document.currentScript?.dataset?.base)||"";let alvo=null;
  const varia=(k,x)=>{const m=mat.clone();m.onBeforeCompile=h=>{mat.onBeforeCompile(h);h.fragmentShader=h.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\n"+x)};m.customProgramCacheKey=()=>k;return m};
  const casa=varia("casa",`{vec3 gn=normalize(cross(dFdx(vW),dFdy(vW)));if(abs(gn.y)>.25&&diffuseColor.r>diffuseColor.b*1.9){vec2 ld=normalize(gn.xz+1e-5);float fi=dot(vW.xz,vec2(-ld.y,ld.x))*3.6,fa=dot(vW.xz,ld)*2.4;diffuseColor.rgb*=mix(.92,.72+.42*abs(sin(fi*1.57))*(.8+.2*step(.18,fract(fa))),smoothstep(190.,30.,d));}else if(abs(gn.y)<.3)diffuseColor.rgb*=mix(1.,.80+.30*fb(vec2((vW.x+vW.z)*1.3,vW.y*.22)),smoothstep(260.,40.,d));if(diffuseColor.b>diffuseColor.r*1.15&&diffuseColor.b<.12)roughnessFactor=.18;}`);
@@ -67,7 +71,7 @@ export function mundo(el){
  const chao=varia("chao",`{float ve=smoothstep(.0,.06,diffuseColor.g-diffuseColor.r*1.02);float a1=fb(vW.xz*3.1),a2=fb(mat2(.8,.6,-.6,.8)*vW.xz*7.3+a1*2.);diffuseColor.rgb*=1.+ve*k*((a1-.47)*.8+(a2-.47)*.9);diffuseColor.rgb*=1.+(1.-ve)*k*(a2-.47)*.28;float ro=(1.-ve)*smoothstep(.56,.40,diffuseColor.r)*step(.9,vW.y)*step(vW.x,-1095.);vec2 rq=mat2(.8,.6,-.6,.8)*vW.xz;float tr=abs(fb(rq*vec2(.5,.09))-.47);diffuseColor.rgb*=1.-ro*(.55*smoothstep(.035,.0,tr)*smoothstep(500.,60.,d)-.35*(a1-.47));}`);chao.onBeforeCompile=(o=>h=>{o(h);h.fragmentShader=h.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
   {float e2=.35,b0=fb(vW.xz*.8);vec3 gg=vec3(fb(vW.xz*.8+vec2(e2,0.))-b0,0.,fb(vW.xz*.8+vec2(0.,e2))-b0);normal=normalize(normal-(viewMatrix*vec4(gg,0.)).xyz*1.1*k);}`)})(chao.onBeforeCompile);
  const longe=varia("longe",`{float f1=fb(vW.xz*.004),f2=fb(vW.xz*.021+9.),f3=fb(vW.xz*.09);vec3 mt=mix(vec3(.035,.07,.022),vec3(.10,.14,.045),f2*1.5-.25),pa=mix(vec3(.17,.18,.08),vec3(.27,.23,.14),f3);vec3 cc=mix(mt,pa,smoothstep(.44,.6,f1*.6+f2*.4));cc*=.8+.45*f3;diffuseColor.rgb=mix(cc,diffuseColor.rgb,smoothstep(.45,.55,diffuseColor.r)*.9);}`);
- const pronto=Promise.all([pega(base+"modelo/saquarema.glb"),pega(base+"modelo/campeonato.glb"),fetch(base+"modelo/pontos.json").then(x=>x.json()),new T.TextureLoader().loadAsync(base+"modelo/fundo.png")]).then(([a,b,p,f])=>{
+ const pronto=Promise.all([pega(base+"modelo/web/saquarema.bin"+V),pega(base+"modelo/web/campeonato.bin"+V),baixa(base+"modelo/web/pontos.bin"+V).then(b=>JSON.parse(new TextDecoder().decode(b))),new T.TextureLoader().loadAsync(base+"modelo/fundo.png")]).then(([a,b,p,f])=>{
   f.flipY=false;f.colorSpace=T.NoColorSpace;f.generateMipmaps=false;f.minFilter=T.LinearFilter;mm.uniforms.fundo.value=f;s.add(a);evento.add(b);arvores(p.arvores);gente(dia,p.pessoas);gente(evento,p.publico_campeonato);
   sujo=1;const gs=p.guarda_sois;inst(dia,new T.ConeGeometry(1.35,.55,8),gs,(x,q,n)=>{x.position.set(q[0],q[1]+2.25,q[2]);return[0xc8402f,0xf1eee4,0x2f6fa8,0xe0b13a,0x2b8c6b][n%5]});inst(dia,new T.CylinderGeometry(.03,.03,2.2,4),gs,(x,q)=>{x.position.set(q[0],q[1]+1.1,q[2]);return 0xe8e8e8},false)});
  // surfistas na onda do Point, so no dia de campeonato
