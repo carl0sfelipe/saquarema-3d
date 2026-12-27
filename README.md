@@ -69,6 +69,10 @@ Crédito para colocar no seu jogo:
 
 > Saquarema 3D, de Carlos Felipe. © OpenStreetMap contributors, Overture Maps Foundation. Produzido com Copernicus WorldDEM-30 © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido no âmbito do COPERNICUS pela União Europeia e pela ESA; todos os direitos reservados.
 
+## Voar de drone
+
+Em https://saqua.surf/#drone. Comandos no Modo 2, o padrão da DJI: a alavanca esquerda sobe, desce e gira; a direita anda. No teclado: W A S D, setas, Q e E para a câmera. Sem ligação com a DJI. O código está em `drone.js`; os testes, em `ver/drone-teste.mjs` e `ver/drone-dedos.mjs`.
+
 ## English
 
 Itaúna beach in Saquarema, Brazil, as a game-ready 3D map: coastline, headland with the church, reefs, 1,773 buildings and tree positions. Metres, y up, x east, z south, sea level at y = 0. Colours are stored per vertex. Coastline and building footprints are measured; building heights and small props are estimated; there is no seabed. Code is MIT, map data and models are ODbL 1.0; please keep the credit line above.
