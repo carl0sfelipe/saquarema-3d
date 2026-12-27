@@ -3,7 +3,7 @@ import {createRequire} from "module";const {chromium}=createRequire(process.env.
 const V={desk:{width:1280,height:720},cel:{width:390,height:844},deitado:{width:844,height:390}}[dev],mob=dev!=="desk";let ruim=0;
 const b=await chromium.launch({channel:"chrome",args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]}),x=await b.newContext({viewport:V,hasTouch:mob,isMobile:mob}),p=await x.newPage();
 p.on("pageerror",e=>{ruim++;console.log("ERRO",e.message.slice(0,300))});p.on("console",m=>{if(m.type()==="error"){ruim++;console.log("console",m.text().slice(0,300))}});
-await p.goto(url+"?foto");await p.waitForFunction("window.pronto",null,{timeout:90000});
+await p.goto(url+(mob?"?foto&leve":"?foto"));await p.waitForFunction("window.pronto",null,{timeout:90000});
 const ok=(n,v,d)=>{v||ruim++;console.log(v?"certo ":"ERRADO",n,d===undefined?"":JSON.stringify(d))};
 // anda no tempo sem desenhar; so desenha nas fotos
 await p.evaluate(()=>{const r=M.r,f=r.render.bind(r);window.anda=async(s,dt=1/30)=>{r.render=(a,b)=>{if(b!==M.c)f(a,b)};for(let i=0;i<s/dt;i++){M.quadro(dt);if(i%15==14)await new Promise(z=>setTimeout(z))}r.render=f}});
@@ -27,8 +27,18 @@ await p.evaluate(()=>D.leva(-500,40,-100,0));await puxa(".dp.e",0,-1);await anda
 await p.evaluate(()=>{const c=D.estado.casa;D.leva(c[0],c[1]+110,c[2],0)});await puxa(".dp.e",0,1);await anda(5);await foto("6-alto");await solta();e=await est();ok("teto de 120 m",Math.abs(e.p[1]-e.casa[1]-120)<.1);
 await p.evaluate(()=>D.leva(-1300,45,-150,0));await bot("Voltar para casa").click();let s=0;while(s<200&&(await est()).estado!=="chao"){await anda(5);s+=5;if(s==20)await foto("7-voltando")}e=await est();ok("voltou e pousou em casa",e.estado==="chao"&&dist(e.p,e.casa)<2,[s,f1(e.p)]);await foto("8-chao");
 await bot("Decolar").click();await anda(3);e=await est();ok("decola e paira a um metro",e.estado==="voa"&&e.p[1]-e.casa[1]>.9&&e.p[1]-e.casa[1]<2,e.p[1]-e.casa[1]);await puxa(".dp.e",0,-1);await anda(4);await solta();ok("segurar para baixo pousa",(await est()).estado==="chao");await puxa(".dp.e",0,1);await anda(3);await solta();ok("para cima decola",(await est()).estado==="voa");
-await p.evaluate(()=>D.leva(-2290,40,-150,-90));await puxa(".dp.d",0,1);await anda(4);await solta();ok("para no fim do mapa",(await est()).p[0]>=-2300);
+await p.evaluate(()=>D.leva(-2640,40,-150,-90));await puxa(".dp.d",0,1);await anda(4);await solta();ok("para no fim do mapa",Math.abs((await est()).p[0]+2650)<.01);
+const canal=await p.evaluate(()=>{
+  D.leva(-1588,30,-723,0);
+  const tabuleiro=D.chao(-1588,-723),agua=D.chao(-1590,-790);
+  D.leva(-1590,4,-790,0);
+  return {tabuleiro,agua};
+});
+ok("sensor distingue ponte e água",canal.tabuleiro>5&&canal.agua<.4,canal);
+await bot("Pousar").click();await anda(3);ok("não pousa na lagoa",(await est()).estado==="voa");
+await p.evaluate(()=>D.leva(-1750,55,-1570,0));await puxa(".dp.d",0,1);await anda(5);await solta();
+ok("avança além do limite antigo e para ao norte",Math.abs((await est()).p[2]+1600)<.01);
 const lados=await p.evaluate(()=>{const q=[...document.querySelectorAll("#dr button,.dp,.dg,.dn")].map(k=>[k.className||k.id||k.dataset.m,k.getBoundingClientRect()]),f=[];q.forEach(([n,a],i)=>{if(a.left<0||a.right>innerWidth+.5||a.top<0||a.bottom>innerHeight+.5)f.push(n+" fora");q.slice(i+1).forEach(([m,b])=>{if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)f.push(n+" x "+m)})});return f});ok("nada por cima de nada",!lados.length,lados);
 await bot("Sair").click();const w=await p.evaluate(()=>({on:D.estado.on,m:M.o.manual,e:M.o.enabled,h:location.hash,b:getComputedStyle(document.querySelector("#barra")).display,o:document.documentElement.style.overflow}));ok("sair devolve o mapa",!w.on&&!w.m&&w.e&&!w.h&&w.b==="flex"&&!w.o,w);await anda(.5);await foto("9-saiu");
 await p.locator('[data-v="praia"]').click();await anda(3);ok("botoes de lugar funcionam",await p.evaluate(()=>M.c.position.distanceTo({x:-330,y:6,z:-262})<60));await p.locator("#pilotar").click();e=await est();ok("entra de novo sem repetir a aula",e.on&&e.aula===-1);
-console.log(ruim?ruim+" problemas":"TUDO CERTO");await b.close();
+process.exitCode=ruim?1:0;console.log(ruim?ruim+" problemas":"TUDO CERTO");await b.close();

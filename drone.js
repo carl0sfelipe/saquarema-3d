@@ -1,7 +1,7 @@
 // Drone com os comandos da DJI (Modo 2): esquerda sobe, desce e gira; direita anda. Soltou, ele para no ar.
 // Velocidades perto das de um drone pequeno: C (Cine), N (Normal), S (Sport). A camera fica nivelada, como num gimbal.
 const MODO={C:{v:6,sobe:3,desce:3,gira:35,ac:3},N:{v:12,sobe:5,desce:5,gira:65,ac:6},S:{v:16,sobe:5,desce:5,gira:95,ac:8}};
-const TETO=120,LIM=[-2300,2300,-1150,1150],CASA=[-1010,-372],OLHA=[-1437,-226],G=Math.PI/180;
+const TETO=120,LIM=[-2650,2300,-1600,1150],CASA=[-1010,-372],OLHA=[-1437,-226],G=Math.PI/180;
 const CSS=`#dr{position:absolute;inset:0;color:#fff;font:600 14px/1.25 system-ui,sans-serif;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-shadow:0 1px 3px #05232ab0;--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right))}#dr[hidden]{display:none}
 #dr button{pointer-events:auto;min-height:44px;padding:0 13px;font-size:14px;background:#0a3a42c9;color:#fff;touch-action:manipulation}#dr button[aria-pressed=true]{background:var(--a);color:var(--e)}
 .dt{position:absolute;top:max(10px,env(safe-area-inset-top));left:var(--l);right:var(--r);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}.dt div{display:flex;gap:6px}.dt .dm{gap:0}.dm button{border-radius:0;min-width:44px;justify-content:center}.dm button:first-child{border-radius:5px 0 0 5px}.dm button:last-child{border-radius:0 5px 5px 0}

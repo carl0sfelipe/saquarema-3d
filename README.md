@@ -6,6 +6,12 @@ A praia de Itaúna, em Saquarema (RJ, Brasil), em 3D e pronta para jogos: praia,
 
 ![Igreja de Nossa Senhora de Nazaré e a praia de Itaúna](ver/igreja.jpg)
 
+## Piloto local do canal
+
+O botão **Canal** abre a vista das pontes. Para localizar uma casa, clique em **Marcar um lugar** e toque no telhado ou informe a latitude e a longitude com ponto decimal. A busca é local. A posição aparece no link compartilhável. Confira o ponto antes de enviar.
+
+A lagoa e o mar são desenhados pelo navegador. O GLB contém o terreno recortado, as pontes e os imóveis. A margem detalhada está limitada ao piloto. [Dados, testes, custo e limitações](PILOTO.md).
+
 ## Usar
 
 | Arquivo | Para quê |
@@ -27,8 +33,11 @@ A cor do GLB fica nos vértices. No Unity e na Godot, use um material que leia a
 | Planta da igreja | OpenStreetMap | medido |
 | Fachada, torre, escadaria e cemitério | olhando fotos | estimado a olho |
 | Relevo do morro | Copernicus GLO-30, 30 m por ponto | medido, grosseiro |
-| Posição e planta das casas | Overture Maps | medido |
-| Altura, cor, janelas e telhado das casas | sorteio com base em vídeo da praia | estimado |
+| Contorno da água e eixos das pontes | OpenStreetMap | mapeados |
+| Posição e planta das casas | Overture Maps | contornos no piloto, retângulos aproximados no restante |
+| Alturas no piloto | Google Research Open Buildings Temporal V1 ou regra de área | estimadas |
+| Água, tabuleiros, pilares e fachadas | aproximações visuais | ilustrativos |
+| Casas fora do piloto | sorteio com base em vídeo da praia | estimado |
 | Guarita, barcos, altura das lajes | vídeo da praia | estimado a olho |
 | Árvores, pessoas, guarda-sóis, carros, postes, quiosques e campeonato | espalhados nas áreas certas | inventado |
 | Fundo do mar | não existe | falta |
@@ -37,20 +46,13 @@ Não use para navegação, obra ou segurança.
 
 ## Refazer
 
-```sh
-uv run --with numpy --with rasterio --with shapely --with scipy python exporta.py
-```
+Com Bash, Git, Python 3, uv, Node, npm, curl e Chrome local, na raiz do repositório, execute `./piloto.sh`. O script usa o histórico Git para recuperar a versão anterior. As fotos e os testes ficam em `../saquarema-3d-copias/piloto-canal/`. Para abrir o mapa depois, execute `python3 -m http.server 8872 --bind 127.0.0.1` e visite [o servidor local](http://127.0.0.1:8872/).
 
-Precisa do relevo em `fontes/dem.tif` (primeiro comando abaixo). Para assar tudo desde os mapas:
-
-```sh
-curl -o fontes/dem.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S23_00_W043_00_DEM/Copernicus_DSM_COG_10_S23_00_W043_00_DEM.tif
-uv run --with numpy --with rasterio --with shapely --with scipy --with matplotlib python assar.py
-```
+O comando parte dos arquivos versionados de `fontes/`, incluindo `saqua.b64`, e busca o DEM se necessário. Para refazer também a extração das alturas, use `ATUALIZAR_ALTURAS=1 ./piloto.sh`. Para regenerar o intermediário legado a partir dos mapas depois de baixar o relevo, execute `uv run --with numpy --with rasterio --with shapely --with scipy --with matplotlib python assar.py` antes de rodar o piloto.
 
 ## Sua casa em detalhe
 
-Da igreja até Itaúna as casas têm o lugar certo e a aparência estimada. Se você precisa de um imóvel, pousada ou evento fiel ao real, [abra um pedido](https://github.com/carl0sfelipe/saquarema-3d/issues/new?title=Quero%20minha%20casa%20em%203D). É um serviço à parte.
+A posição das casas vem de mapas abertos, sujeitos a erros, e a aparência é estimada. Se você precisa de um imóvel, pousada ou evento fiel ao real, [abra um pedido](https://github.com/carl0sfelipe/saquarema-3d/issues/new?title=Quero%20minha%20casa%20em%203D). É um serviço à parte.
 
 ## Ajudar
 
@@ -67,7 +69,7 @@ Na página, toque em **Marcar um lugar** e escolha uma casa. Ela mostra a distâ
 
 Crédito para colocar no seu jogo:
 
-> Saquarema 3D, de Carlos Felipe. © OpenStreetMap contributors, Overture Maps Foundation. Produzido com Copernicus WorldDEM-30 © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido no âmbito do COPERNICUS pela União Europeia e pela ESA; todos os direitos reservados.
+> Saquarema 3D, de Carlos Felipe. © OpenStreetMap contributors, Overture Maps Foundation, Google Research Open Buildings Temporal V1 (ODbL 1.0). Produzido com Copernicus WorldDEM-30 © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido no âmbito do COPERNICUS pela União Europeia e pela ESA; todos os direitos reservados.
 
 ## Voar de drone
 
@@ -75,4 +77,4 @@ Em https://saqua.surf/#drone. Comandos no Modo 2, o padrão da DJI: a alavanca e
 
 ## English
 
-Itaúna beach in Saquarema, Brazil, as a game-ready 3D map: coastline, headland with the church, reefs, 1,773 buildings and tree positions. Metres, y up, x east, z south, sea level at y = 0. Colours are stored per vertex. Coastline and building footprints are measured; building heights and small props are estimated; there is no seabed. Code is MIT, map data and models are ODbL 1.0; please keep the credit line above.
+Itaúna beach in Saquarema, Brazil, as a game-ready 3D map: coastline, headland with the church, reefs, buildings and tree positions. Metres, y up, x east, z south, sea level at y = 0. Colours are stored per vertex. Coastline and building footprints are measured; building heights and small props are estimated; there is no seabed. Code is MIT, map data and models are ODbL 1.0; please keep the credit line above.

@@ -78,10 +78,10 @@ def cidade(P,Peca,g8):
     m.fecha(Peca('casas'));mu.fecha(Peca('muros'))
     # postes com fiacao e carros estacionados ao longo das ruas
     po=Monte();ca=Monte();CC=[h(x) for x in(0xE9E9E6,0xC9CCCE,0x33373A,0x8E1F1F,0x24508A,0xF2F2EE,0x6D7276,0xB9A27A)];con=h(0xB3AFA6);fio=h(0x23262A);ncar=0
-    terra_ok=lambda p:-1900<p.x<1950 and 40<p.y<800 and D.terra.contains(p) and D.costa.distance(p)>42 and D.praia.distance(p)>2 and not(D.MORRO.contains(p) and p.y<300)
+    terra_ok=lambda p:-1900<p.x<1950 and 40<p.y<800 and D.terra.contains(p) and D.canal.lagoa.distance(p)>6 and D.costa.distance(p)>42 and D.praia.distance(p)>2 and not(D.MORRO.contains(p) and p.y<300)
     ctree=STRtree(pc);meio=np.array([math.hypot(g[3],g[4])/2 for g in g8])
     for L,lg,k in zip(R,LG,NO):
-        if k=='service':continue
+        if k=='service' or any(L.equals(l) for l in D.canal.pontes.values()):continue
         n=int(L.length/36);ant=None
         for i in range(n+1):
             s=min(L.length,18+i*36);a=L.interpolate(s);b=L.interpolate(min(L.length,s+1)) if s<L.length-1 else L.interpolate(s-1);t=np.array([b.x-a.x,b.y-a.y]);t=t/(np.linalg.norm(t) or 1)*(1 if s<L.length-1 else -1);nn=np.array([-t[1],t[0]]);p=np.array([a.x,a.y])+nn*(lg/2+.9)

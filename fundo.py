@@ -1,6 +1,25 @@
-"""Distancia ate a terra (0 a 255 m) para a cor do mar no visualizador: modelo/fundo.png"""
-import json,struct,zlib,numpy as np,shapely
-A={};exec(open('assar.py').read().split("perto=grade(")[0],A)
-W,H=1200,600;X,Z=np.meshgrid(np.linspace(-2400,2400,W),np.linspace(-1200,1200,H));G=shapely.points(-X.ravel(),-Z.ravel());d=shapely.distance(G,shapely.union_all([A['terra']]));l=shapely.distance(G,shapely.union_all(A['ilhas']))
-v=np.minimum(d,l*1.6+4);v[d==0]=0;v=np.clip(v,0,255).astype('u1').reshape(H,W)
-c=lambda t,b:struct.pack('>I',len(b))+t+b+struct.pack('>I',zlib.crc32(t+b));open('modelo/fundo.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',W,H,8,0,0,0,0))+c(b'IDAT',zlib.compress(b''.join(b'\0'+r.tobytes() for r in v),9))+c(b'IEND',b''))
+"""Máscara linear de 4 m/pixel. R oceano, G mistura na barra, B profundidade visual."""
+import numpy as np
+from rasterio import Affine, features
+from scipy.ndimage import distance_transform_edt
+from PIL import Image
+import canal
+
+def gera(A):
+    canal.inicia(A)
+    def raster(gs):
+        return features.rasterize([(g,1) for g in gs],out_shape=(1440,1920),
+                                  transform=Affine(-4,0,5120,0,-4,4480),dtype='uint8')
+    mar=distance_transform_edt(1-raster([A['terra']]))*4
+    ilha=distance_transform_edt(1-raster(A['ilhas']))*6.4+4
+    agua=raster([canal.lagoa])
+    # 36 m de transição para o mar, sem espuma na água interna.
+    lag=1-canal.suave(distance_transform_edt(1-agua)/9)
+    prof=distance_transform_edt(agua)*4
+    prof=np.maximum(prof,72*raster([canal.boca.buffer(46)]))
+    rgb=np.stack([np.minimum(mar,ilha),lag*255,prof],axis=-1)
+    Image.fromarray(rgb.clip(0,255).astype('uint8')).save('modelo/fundo.png')
+
+if __name__=='__main__':
+    A={};exec(open('assar.py').read().split("perto=grade(")[0],A)
+    gera(A)

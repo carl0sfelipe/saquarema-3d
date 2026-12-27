@@ -5,9 +5,13 @@ import numpy as np,shapely
 from shapely.geometry import LineString,Point
 A={};exec(open('assar.py').read().split("perto=grade(")[0],A)
 altura,costa,terra,praia,pedra,mata,MORRO,ilhas,xy=[A[k] for k in 'altura costa terra praia pedra mata MORRO ilhas xy'.split()]
+import canal,sys
+canal.inicia(A)
+terra=canal.terra
 _alt=altura;RM=math.atan2(29.5,38.7);CO,SI=math.cos(RM),math.sin(RM);YI=22.6
 def altura(X,Z):  # o relevo de satelite mede o topo da igreja; aqui o adro volta a ficar plano, e a escada desce a partir dele
     H,sd,ar,m,G=_alt(X,Z);u=(X-1430.4)*CO+(Z-220.7)*SI;v=-(X-1430.4)*SI+(Z-220.7)*CO;d=np.hypot(np.maximum(np.maximum(-26-u,u-27),0),np.maximum(np.abs(v)-14,0));k=np.clip((d-1)/38,0,1);k=k*k*(3-2*k)
+    H=canal.nivel(H,G)
     return np.where(d<39,(YI-.2)*(1-k)+np.minimum(H,YI-.2-d*.07)*k,H),sd,ar,m,G
 lin=lambda c:(np.asarray(c,float)/255.)**2.2
 h=lambda x:lin([x>>16&255,x>>8&255,x&255])
@@ -28,14 +32,6 @@ def malha(xs,zs,V,C,keep):
     for i in range(3):np.add.at(N,T[:,i],F)
     return V,N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9),C,T
 def poe(P,nome,r):p=P[nome] if nome in P else None;p.v,p.n,p.c,p.t=r
-def terreno(P,Peca):
-    p=6;xs=np.arange(-2400,2101,p);zs=np.arange(-30,901,p);X,Z=[a.ravel().astype(float) for a in np.meshgrid(xs,zs)];H,sd,ar,m,G=altura(X,Z)
-    n=fbm(X,Z,60);n2=fbm(X,Z,14,2);dp=shapely.distance(G,praia);C=mix(h(0x5F6F3C)[None],h(0x9B927C)[None],(n-.35)*2.2)*(.8+.4*n2[:,None])
-    r=mix(h(0x4C5E2A)[None],h(0x7F8A4A)[None],n2*1.3-.2);C=mix(C,r,np.where((m<.5)&(sd>40)&(sd<112+25*np.sin(X/90)),1.,0));mt=shapely.contains(mata,G);C=mix(C,h(0x2F4520)[None],mt*1.)
-    s=mix(h(0xE2D6BE)[None],h(0xCDBD9E)[None],n2);s=mix(s,h(0xA38F6E)[None],1-(H-.25)/1.5);a=((dp<1)|(ar&(sd<46)))&(sd>-60);C=mix(C,s,a*np.clip(1-(dp-1)/6,0,1));C=np.where((a&(sd<46))[:,None],s,C)
-    mo=m>.5;gr=mix(h(0x4F6E27)[None],h(0x7D8B3C)[None],n*1.4-.2);cr,dh=rocha(X,Z);k=np.clip(1-(np.minimum(shapely.distance(G,pedra),np.maximum(sd-20,0))-2-8*(n2-.5))/7,0,1)
-    cm=np.clip(gr*(1-k[:,None])+cr*k[:,None],0,1);C=np.where((mo&~(dp<1))[:,None],cm,C);H=H+np.where(mo&(dp>4)&(sd>0),dh*k*1.1+(n2-.5)*.5*(1-k)*np.clip((np.hypot(X-1430,Z-221)-36)/20,0,1),0)
-    du=np.hypot(X-1430,Z-221);H=H-np.where(du<34,(n2-.5)*.5*(1-k),0)*0;H=H+np.where(a&(sd>14),(n2-.5)*.35,0);poe(P,'terreno',malha(xs,zs,np.c_[X,H,Z],np.clip(C,0,1),sd>-1.5))
 def lajes(P):
     R=[];n0=0
     for i,p in enumerate(ilhas):
@@ -48,10 +44,13 @@ def fita(p,pts,larg,col,dy=.12,passo=5,fora=None):
     a,b=Q+N*larg/2,Q-N*larg/2;A_,B_,M=[altura(q[:,0],q[:,1])[0] for q in(a,b,Q)];y=np.maximum(np.maximum(A_,B_),M)+dy
     for i in range(n-1):
         if fora and (fora(Q[i]) or fora(Q[i+1])):continue
+        faixa=shapely.Polygon([a[i],a[i+1],b[i+1],b[i]])
+        if canal.lagoa.distance(faixa)<.15:continue
         p.quad((a[i][0],y[i],a[i][1]),(a[i+1][0],y[i+1],a[i+1][1]),(b[i+1][0],y[i+1],b[i+1][1]),(b[i][0],y[i],b[i][1]),col)
 def ruas(Peca):
-    p=Peca('ruas');fora=lambda q:not(-2000<q[0]<2050 and 40<q[1]<860) or not terra.contains(Point(q)) or costa.distance(Point(q))<34 or praia.distance(Point(q))<1.5 or MORRO.contains(Point(q)) and costa.distance(Point(q))<60
+    p=Peca('ruas');fora=lambda q:not(-2000<q[0]<2050 and 40<q[1]<(965 if canal.area.contains(Point(q)) else 860)) or not terra.contains(Point(q)) or costa.distance(Point(q))<34 or praia.distance(Point(q))<1.5 or MORRO.contains(Point(q)) and costa.distance(Point(q))<60
     for r in json.load(open('fontes/ruas.json')):
+        if any(LineString([xy(v['lat'],v['lon']) for v in r['geometry']]).equals(l) for l in canal.pontes.values()):continue
         t=r['tags'];k=t['highway'];w=dict(primary=11,secondary=10,tertiary=9,residential=7,unclassified=6.5,service=4).get(k,2.6);col=h(0x6B6A68) if t.get('surface')=='asphalt' or w>8 else h(0xA39C90)
         if w>5:fita(p,[xy(g['lat'],g['lon']) for g in r['geometry']],w+3,h(0xBDB7AB),.07,6,fora)
         fita(p,[xy(g['lat'],g['lon']) for g in r['geometry']],w,col,.14,6,fora)
@@ -127,7 +126,7 @@ def igreja(P,Peca):
         for j in range(17):
             u,v=-29-i*1.75,-18+j*2.5+(i%2)*.4;x,_,z=W(u,0,v)
             if costa.distance(Point(x,z))<27 or rng.random()<.14 or j%6==5:continue
-            y=alt1(x,z)+.1;t=rng.random();k=[br,br,h(0xC9CCCC),h(0xDCE4E6),h(0xE4DFD2)][int(rng.integers(5))];H=.35+.4*t if t<.93 else 1.7;ce.caixa(x,y-.7,z,2.,.95,H+.7,rm,k,k)
+            y=alt1(x,z)+.1;t=rng.random();k=[br*.8,br*.65,h(0x989887),h(0xABB1AB),h(0xBAB5A7)][int(rng.integers(5))];H=.35+.4*t if t<.93 else 1.7;ce.caixa(x,y-.7,z,2.,.95,H+.7,rm,k,k)
             if t>.45:ce.caixa(x+co*.7,y+H,z+si*.7,.1,.1,.95,rm,br,br);ce.caixa(x+co*.7,y+H+.55,z+si*.7,.1,.55,.1,rm,br,br)
 def lathe(p,W,u,v,R,n,col):
     for (r0,y0),(r1,y1) in zip(R,R[1:]):
@@ -179,6 +178,22 @@ def aplica(P,Peca,pt,casas8):
     a=[]
     for i,t in enumerate(pt['arvores']):
         x,z=-t['p'][0],-t['p'][2];u=(x-1430.4)*CO+(z-220.7)*SI;v=-(x-1430.4)*SI+(z-220.7)*CO
+        if not terra.contains(Point(x,z)) or canal.lagoa.distance(Point(x,z))<2:continue
         if MORRO.contains(Point(x,z)) and (math.hypot(u,v)<62 or abs(v-1.5)<16 and 0<u<115 or -75<u<-20 and abs(v)<32 or z<330 and i%5):continue
         t['p'][1]=round(alt1(x,z)-.2,2);a.append(t)
-    pt['arvores']=a;terreno(P,Peca);lajes(P);ruas(Peca);igreja(P,Peca);import cidade;cidade.cidade(P,Peca,casas8);base=set(P);campeonato(Peca,pt);return {k:P.pop(k) for k in list(P) if k not in base}
+    pt['arvores']=a
+    for key in ('pessoas','guarda_sois'):
+        pt[key]=[p for p in pt[key] if canal.lagoa.distance(Point(-p[0],-p[2]))>2]
+    casas8=[g for g in casas8 if not canal.area.covers(Point(g[0],g[2])) and canal.lagoa.distance(Point(g[0],g[2]))>math.hypot(g[3],g[4])/2+6]
+    D=sys.modules[__name__]
+    canal.malha(D,P)
+    lajes(P)
+    ruas(Peca)
+    igreja(P,Peca)
+    import cidade
+    cidade.cidade(P,Peca,casas8)
+    canal.travessias(D,Peca)
+    canal.edificios(D,Peca,pt)
+    base=set(P)
+    campeonato(Peca,pt)
+    return {k:P.pop(k) for k in list(P) if k not in base}
