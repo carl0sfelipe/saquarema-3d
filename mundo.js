@@ -5,7 +5,6 @@ import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import {Sky} from "three/addons/objects/Sky.js";
-import {bairro} from "./bairro.js?v=casa3";
 const Q=new URLSearchParams(location.search),leve=Q.has("leve")||/Android|iPhone|iPad/i.test(navigator.userAgent);
 export const VISTAS={
  canal:{p:[-1638,60,-887],a:[-1512,2,-663]},vista:{p:[-1512,49,-262],a:[-1405,27,-216]},mar:{p:[-20,26,-60],a:[-420,4,-285]},igreja:{p:[-1500,43,-262],a:[-1437,31,-226]},morro:{p:[-1190,64,120],a:[-1430,20,-190]},
@@ -176,8 +175,8 @@ export function mundo(el,andou){
  const pronto=Promise.all([new T.TextureLoader().loadAsync(base+"modelo/quadras.png"+V),pega(base+"modelo/web/saquarema.bin"+V),pega(base+"modelo/web/campeonato.bin"+V),baixa(base+"modelo/web/pontos.bin"+V).then(b=>JSON.parse(new TextDecoder().decode(b))),new T.TextureLoader().loadAsync(base+"modelo/fundo.png"+V),
   baixa(base+"modelo/bairro.json?v=casa3").then(b=>JSON.parse(new TextDecoder().decode(b))).catch(()=>null),
   // lotes modelados com mais cuidado: o arquivo fica só no servidor, e sem ele o mapa segue normal
-  fetch(base+"modelo/detalhe.json?v=casa3").then(x=>x.ok?x.json():null).catch(()=>null)]).then(([q,a,b,p,f,ba,de])=>{
-  if(ba){const n=bairro(T,ba,de);n.malhas.forEach(m=>{m.material=/^casas/.test(m.name)?casa:mat;m.castShadow=/^casas/.test(m.name);m.receiveShadow=true;a.add(m)});p.arvores=p.arvores.concat(n.arvores)}
+  fetch(base+"modelo/detalhe.json?v=casa3").then(x=>x.ok?x.json():null).catch(()=>null),import("./bairro.js?v=casa3").catch(()=>null)]).then(([q,a,b,p,f,ba,de,mb])=>{
+  if(ba&&mb){const n=mb.bairro(T,ba,de);n.malhas.forEach(m=>{m.material=/^casas/.test(m.name)?casa:mat;m.castShadow=/^casas/.test(m.name);m.receiveShadow=true;a.add(m)});p.arvores=p.arvores.concat(n.arvores)}
   q.flipY=false;quadras.value=q;
   a.updateMatrixWorld(true);
   const simples=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
