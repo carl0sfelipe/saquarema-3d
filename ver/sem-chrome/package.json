@@ -1,0 +1,1 @@
+{"private":true,"type":"module","description":"Desenha e testa o mapa sem Chrome e sem placa de vídeo","dependencies":{"gl":"10.0.0-rc.4","jsdom":"31.3.0","sharp":"0.35.6"}}

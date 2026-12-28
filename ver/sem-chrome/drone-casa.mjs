@@ -1,0 +1,14 @@
+// Abre o drone na frente de uma casa e confere o comportamento. xvfb-run -a node drone-casa.mjs
+import {abre} from "./nav.mjs";let ruim=0;const ok=(n,v,d)=>{v||ruim++;console.log(v?"certo ":"ERRADO",n,d===undefined?"":JSON.stringify(d))};
+const n=await abre({hash:"#drone=-1852.31,-888.95"});await n.anda(1);const D=n.drone,e=()=>D.estado,msg=()=>n.D.querySelector("#davi").hidden?"":n.D.querySelector("#davi").textContent;
+const a=e();ok("abre no drone, parado",a.on&&a.estado==="voa"&&Math.hypot(...a.v)<1e-6);ok("hash continua o da casa",n.W.location.hash==="#drone=-1852.3,-889.0"||n.W.location.hash==="#drone=-1852.3,-888.9",n.W.location.hash);ok("aviso da casa",/parado na frente/.test(msg()),msg());ok("aula espera",a.aula===-1);
+await n.anda(10);const b=e();ok("dez segundos depois segue no mesmo lugar",Math.hypot(...b.p.map((v,i)=>v-a.p[i]))<.01&&b.aula===-1&&msg()==="",[b.aula,msg()]);
+ok("distancia da casa no painel",Math.abs(parseInt(n.D.querySelector("#dd").textContent)-Math.hypot(b.p[0]-b.foco[0],b.p[2]-b.foco[2]))<1,n.D.querySelector("#dd").textContent);
+const tecla=(t,c)=>n.W.dispatchEvent(Object.assign(new n.W.Event(t,{cancelable:true}),{code:c}));
+tecla("keydown","KeyW");await n.anda(.2);ok("primeiro toque liga a aula",e().aula===0,msg());await n.anda(1.5);tecla("keyup","KeyW");await n.anda(1);ok("subiu e parou",e().p[1]>b.p[1]+3&&Math.hypot(...e().v)<.01,e().aula);
+tecla("keydown","ArrowRight");await n.anda(4);tecla("keyup","ArrowRight");await n.anda(1.5);ok("andou de lado",Math.hypot(e().p[0]-b.p[0],e().p[2]-b.p[2])>15,e().p.map(Math.round));
+D.leva(-1700,60,-700,40);n.D.querySelector("#dcas").click();await n.anda(45,1/20);const c=e();ok("voltar para casa para na mesma vista, no ar",c.estado==="voa"&&Math.hypot(...c.p.map((v,i)=>v-a.p[i]))<3&&Math.abs(((c.giro-a.giro+540)%360)-180)<3&&Math.abs(c.tilt-a.tilt)<1,[c.estado,c.p.map(Math.round),a.p.map(Math.round),c.giro,a.giro]);
+n.D.querySelector("#dsai").click();ok("sair deixa o link do lugar e a ficha",/^#lugar=/.test(n.W.location.hash)&&!n.D.querySelector("#ficha").hidden,n.W.location.hash);
+n.D.querySelector("#linkdrone").click();await new Promise(r=>setTimeout(r,20));ok("copiar link do drone",/^https:\/\/saqua\.surf\/.*#drone=-1852\.3,-88/.test(globalThis.copiado),globalThis.copiado);
+n.D.querySelector("#vedrone").click();await new Promise(r=>setTimeout(r,50));ok("ver de drone pela ficha",D.estado.on);D.sai();n.D.querySelector("#tirar").click();n.D.querySelector("#pilotar").click();await new Promise(r=>setTimeout(r,50));await n.anda(.5);const f=e();ok("botao Voar de drone segue igual",Math.abs(f.p[0]+1010)<1&&n.W.location.hash==="#drone"&&f.aula===0,[f.p.map(Math.round),n.W.location.hash,f.aula]);D.sai();ok("sair do drone normal limpa o link",n.W.location.hash==="",n.W.location.hash);
+ok("sem erros",n.erros.length===0,n.erros);console.log(ruim?ruim+" problemas":"TUDO CERTO");process.exit(ruim?1:0)
