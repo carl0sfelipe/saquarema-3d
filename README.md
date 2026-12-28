@@ -84,3 +84,9 @@ Itaúna beach in Saquarema, Brazil, as a game-ready 3D map: coastline, headland 
 ## Bairro ao norte
 
 `bairro.js` levanta, no navegador, 693 casas e 26 trechos de rua ao norte do modelo principal, no lado leste do mapa. As plantas vêm de `fontes/predios.geojson` e as ruas de `fontes/ruas.json`; altura, cor, telhado, janelas e árvores são estimados. Para refazer `modelo/bairro.json`: `xvfb-run -a node ver/sem-chrome/bairro.mjs`. Se existir `modelo/detalhe.json` no servidor, os lotes descritos nele trocam as casas estimadas. Esse arquivo fica fora do repositório; sem ele o mapa segue normal.
+
+## Foto no mapa
+
+No drone de uma casa, **Mandar foto** abre uma foto do aparelho por cima do mapa. A página tenta achar de onde ela foi tirada: usa posição, direção e lente gravadas no arquivo, quando existem, e compara telhado, parede, água, céu e contornos com o modelo. Voar antes até perto do lugar da foto ajuda muito. Se não encaixar, a pessoa puxa cantos da casa até o lugar deles na foto. **É aqui** cria um link `#foto=x,z,X,Y,Z,giro,inclina,rolo,lente,proporção` e abre o compartilhar do aparelho. A foto não é enviada ao site.
+
+Para medir o modelo contra as fotos: `xvfb-run -a node ver/sem-chrome/compara.mjs SAIDA foto.jpg "#foto=..."`. Sai uma pasta com `ours/`, `bar/` e `findings.jsonl`, no formato do `vision-gauntlet-loop.py`, e `lado/` com foto, modelo e diferença. A pasta de saída tem fotos e precisa ficar fora do repositório.
