@@ -1,0 +1,12 @@
+// lugares marcados: xvfb-run -a node marcas.mjs [largura altura pasta]. Os lugares daqui são inventados
+import {abre} from "./nav.mjs";const[W,H]=[+(process.argv[2]||390),+(process.argv[3]||844)],P=process.argv[4];let ruim=0;const ok=(n,c,x="")=>{console.log(c?"certo ":"ERRADO",n,x);if(!c)ruim++},espera=async(f,n=200)=>{for(let i=0;i<n&&!f();i++)await new Promise(r=>setTimeout(r,25));return!!f()};
+const J={"modelo/marcas.json":[{id:"teste-ponto",titulo:"Casa de teste",texto:"<b>dois quartos</b>",x:420,z:-330,y:12,modo:"ponto",vista:[450,36,-345,-114,-36],whatsapp:"5500000000000"},{id:"teste-regiao",titulo:"Quarto de teste",x:700,z:-420,y:8,modo:"regiao",raio:150,whatsapp:"javascript:1"},{id:"x y",titulo:"id ruim",x:1,z:1},{id:"sem-lugar",titulo:"sem posição"},null]};
+const a=await abre({w:W,h:H,arquivos:J,busca:"?leve&casa=teste-ponto"}),w=globalThis.window,D=a.D,$=s=>D.querySelector(s),$$=s=>[...D.querySelectorAll(s)];
+ok("carregou as duas marcas boas e largou as ruins",await espera(()=>w.MC)&&w.MC.lista.length===2,w.MC?.lista.map(k=>k.id).join());
+ok("?casa= abre o drone na casa",await espera(()=>a.drone?.estado.on)&&Math.hypot(a.drone.estado.p[0]-450,a.drone.estado.p[2]+345)<1,a.drone?.estado.p?.map(v=>v.toFixed(0)));
+await a.anda(.1);const m0=$$(".mk")[0];ok("botão da casa aparece na tela",!m0.hidden&&/translate\(/.test(m0.style.transform),m0.style.transform);const pos=/translate\(([-\d.]+)px, ?([-\d.]+)px\)/.exec(m0.style.transform);ok("e perto do meio",pos&&Math.abs(pos[1]-W/2)<W*.25&&pos[2]>40&&pos[2]<H*.75,pos?.slice(1));
+if(P)await a.foto(P+"/ponto.jpg");
+m0.click();const z=$("#mc a.zap");ok("ficha abre com o contato",!$("#mc").hidden&&z?.href.startsWith("https://wa.me/5500000000000?text="),z?.href);ok("texto da pessoa não vira HTML",!$("#mc b")&&$("#mc p").textContent==="<b>dois quartos</b>");$("#mc .x").click();ok("fecha",$("#mc").hidden);
+w.MC.abre("teste-regiao");ok("contato inválido não vira botão",!$("#mc a"));ok("região avisa que não é o ponto exato",/região/.test($("#mc").textContent));$$("#mc button").find(b=>/região/.test(b.textContent)).click();ok("voa pela região",await espera(()=>a.drone.estado.on&&Math.hypot(a.drone.estado.p[0]-700,a.drone.estado.p[2]+420)<200),a.drone.estado.p.map(v=>v.toFixed(0)));
+await a.anda(.1);ok("nenhum botão com posição quebrada",$$(".mk").every(b=>b.hidden||!/NaN/.test(b.style.transform)));if(P)await a.foto(P+"/regiao.jpg");ok("sem erros",a.erros.length===0,a.erros.join("|").slice(0,300));
+console.log(ruim?ruim+" ERRADOS":"TUDO CERTO");process.exit(ruim?1:0)

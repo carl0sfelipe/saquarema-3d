@@ -85,6 +85,8 @@ Itaúna beach in Saquarema, Brazil, as a game-ready 3D map: coastline, headland 
 
 `bairro.js` levanta, no navegador, 693 casas e 26 trechos de rua ao norte do modelo principal, no lado leste do mapa. As plantas vêm de `fontes/predios.geojson` e as ruas de `fontes/ruas.json`; altura, cor, telhado, janelas e árvores são estimados. Para refazer `modelo/bairro.json`: `xvfb-run -a node ver/sem-chrome/bairro.mjs`. Se existir `modelo/detalhe.json` no servidor, os lotes descritos nele trocam as casas estimadas. Esse arquivo fica fora do repositório; sem ele o mapa segue normal.
 
+`marcas.js` mostra lugares marcados: um botão em cima da casa abre uma ficha com texto, voo de drone e contato. A lista vem de `modelo/marcas.json`, que fica só no servidor; sem ela nada aparece. Cada lugar escolhe `ponto` ou `regiao`; em `regiao` a lista já deve trazer um centro deslocado, porque o arquivo é público no site. `?casa=id` abre o drone já olhando para o lugar. Teste, com lugares inventados: `cd ver/sem-chrome && xvfb-run -a node marcas.mjs`.
+
 ## Foto no mapa
 
 No drone de uma casa, **Mandar foto** abre uma foto do aparelho por cima do mapa. A página tenta achar de onde ela foi tirada: usa posição, direção e lente gravadas no arquivo, quando existem, e compara telhado, parede, água, céu e contornos com o modelo. Voar antes até perto do lugar da foto ajuda muito. Se não encaixar, a pessoa puxa cantos da casa até o lugar deles na foto. **É aqui** cria um link `#foto=x,z,X,Y,Z,giro,inclina,rolo,lente,proporção` e abre o compartilhar do aparelho. A foto não é enviada ao site.

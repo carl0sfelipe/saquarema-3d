@@ -1,7 +1,7 @@
 // "Navegador" de teste sem Chrome: jsdom + headless-gl (WebGL 2 por software). Desenha so o 3D, nao o CSS.
 import {register} from "node:module";import fs from "fs";import path from "path";import {JSDOM} from "jsdom";import createGL from "gl";import sharp from "sharp";
 const R=(process.env.SAQUA||new URL("../..",import.meta.url).pathname.replace(/\/$/,""));register("./hooks.mjs",import.meta.url);
-export async function abre({hash="",busca="?leve",w=390,h=844,toque=true,storage={}}={}){
+export async function abre({hash="",busca="?leve",w=390,h=844,toque=true,storage={},arquivos={}}={}){
  const dom=new JSDOM(fs.readFileSync(R+"/index.html","utf8").replace(/<script type="module">[\s\S]*?<\/script>/,""),{url:"https://saqua.surf/"+busca+hash,pretendToBeVisual:false}),W=dom.window,D=W.document;
  for(const[k,v]of Object.entries(storage))W.localStorage.setItem(k,v);
  const erros=[];const ce=console.error;console.error=(...a)=>{erros.push(a.map(String).join(" ").slice(0,600));ce(...a)};
@@ -19,7 +19,7 @@ export async function abre({hash="",busca="?leve",w=390,h=844,toque=true,storage
  const G={window:W,document:D,self:g,location:W.location,history:W.history,localStorage:W.localStorage,ResizeObserver:RO,IntersectionObserver:IO,addEventListener:W.addEventListener.bind(W),removeEventListener:W.removeEventListener.bind(W),devicePixelRatio:1,scrollTo(){},scrollY:0,HTMLCanvasElement:W.HTMLCanvasElement,matchMedia:q=>({matches:toque&&q.includes("coarse"),addEventListener(){}}),requestAnimationFrame:f=>(quadros.push(f),quadros.length),cancelAnimationFrame(){},WebGL2RenderingContext:gl?.constructor??class{}};
  for(const[k,v]of Object.entries(G))def(g,k,v);def(g,"navigator",{userAgent:toque?"Android":"X11",clipboard:{async writeText(t){g.copiado=t}},getGamepads:()=>[],userActivation:{isActive:false}});
  g.window.requestAnimationFrame=g.requestAnimationFrame;W.requestAnimationFrame=g.requestAnimationFrame;W.cancelAnimationFrame=()=>{};
- const f0=g.__fetch0??=g.fetch;def(g,"fetch",async(u,o)=>{u=String(u);if(/^(blob|data):/.test(u))return f0(u,o);const f=path.join(R,u.split("?")[0]);return new Response(fs.readFileSync(f))});
+ const f0=g.__fetch0??=g.fetch;def(g,"fetch",async(u,o)=>{u=String(u);if(/^(blob|data):/.test(u))return f0(u,o);const n=u.split("?")[0];if(n in arquivos)return new Response(JSON.stringify(arquivos[n]));const f=path.join(R,n);return new Response(fs.readFileSync(f))});
  // texturas por sharp
  const T=await import("three");T.TextureLoader.prototype.loadAsync=async function(u){const i=await imgs(u);const t=new T.DataTexture(new Uint8Array(i.data.buffer),i.width,i.height,T.RGBAFormat);t.image=i;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;t.needsUpdate=true;return t};
  await import("file://"+R+"/__pagina.mjs"+(g.__n?`?${g.__n}`:""));g.__n=(g.__n||0)+1;
