@@ -75,8 +75,12 @@ Crédito para colocar no seu jogo:
 
 Em https://saqua.surf/#drone. Comandos no Modo 2, o padrão da DJI: a alavanca esquerda sobe, desce e gira; a direita anda. No teclado: W A S D, setas, Q e E para a câmera. Sem ligação com a DJI. O código está em `drone.js`; os testes, em `ver/drone-teste.mjs` e `ver/drone-dedos.mjs`.
 
-Para mostrar uma casa: `https://saqua.surf/#drone=x,z`, com os mesmos números do link de **Marcar um lugar**. O drone já abre parado no ar, olhando para a casa, no lado em que nada tapa a vista. "Voltar para casa" traz de volta a essa vista. O botão **Copiar link do drone** monta o endereço. Teste sem Chrome e sem placa de vídeo: `cd ver/sem-chrome && npm install && xvfb-run -a node drone-casa.mjs`.
+Para mostrar uma casa: `https://saqua.surf/#drone=x,z`, com os mesmos números do link de **Marcar um lugar**. O drone já abre parado no ar, olhando para a casa, no lado em que nada tapa a vista. "Voltar para casa" traz de volta a essa vista. O botão **Copiar link do drone** monta o endereço. Para escolher a vista, junte posição, giro e inclinação: `#drone=x,z,X,Y,Z,giro,inclina` (metros e graus, giro 0 no norte e positivo para leste). Teste sem Chrome e sem placa de vídeo: `cd ver/sem-chrome && npm install && xvfb-run -a node drone-casa.mjs`.
 
 ## English
 
 Itaúna beach in Saquarema, Brazil, as a game-ready 3D map: coastline, headland with the church, reefs, buildings and tree positions. Metres, y up, x east, z south, sea level at y = 0. Colours are stored per vertex. Coastline and building footprints are measured; building heights and small props are estimated; there is no seabed. Code is MIT, map data and models are ODbL 1.0; please keep the credit line above.
+
+## Bairro ao norte
+
+`bairro.js` levanta, no navegador, 693 casas e 26 trechos de rua ao norte do modelo principal, no lado leste do mapa. As plantas vêm de `fontes/predios.geojson` e as ruas de `fontes/ruas.json`; altura, cor, telhado, janelas e árvores são estimados. Para refazer `modelo/bairro.json`: `xvfb-run -a node ver/sem-chrome/bairro.mjs`. Se existir `modelo/detalhe.json` no servidor, os lotes descritos nele trocam as casas estimadas. Esse arquivo fica fora do repositório; sem ele o mapa segue normal.

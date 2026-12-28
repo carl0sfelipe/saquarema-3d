@@ -1,0 +1,2 @@
+// node olha.mjs saida w h x y z ax ay az [fov]
+import {abre} from "./nav.mjs";const[o,w,h,...v]=process.argv.slice(2);const n=v.map(Number);const a=await abre({w:+w,h:+h,busca:""});await a.M.pronto;const{c,o:orb,s}=a.M;await a.anda(.1);a.M.para();c.position.set(n[0],n[1],n[2]);orb.target.set(n[3],n[4],n[5]);if(n[6]){c.fov=n[6];c.updateProjectionMatrix()}orb.manual=true;c.lookAt(orb.target);a.M.sombra();await a.foto(o);console.log("tri",a.M.r.info.render.triangles,"erros",a.erros.length);process.exit(0)
